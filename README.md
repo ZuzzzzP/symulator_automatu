@@ -1,111 +1,33 @@
 # Symulator automatu sprzedającego
 
-Desktopowy symulator automatu z napojami napisany w C++20 z interfejsem graficznym w SFML 3.
-Użytkownik wybiera produkt, wrzuca monety, kupuje albo anuluje transakcję, a automat wydaje produkt i resztę.
-Automat obsługuje stany awaryjne: brak towaru i brak monet do wydania reszty. Asortyment wczytuje z pliku.
+Symulator automatu z napojami w C++20. Wybierasz produkt, wrzucasz monety i kupujesz napój albo anulujesz transakcje. Pierwsza wersja bedzie działać w terminalu, a kolejna dostanie interfejs graficzny w SFML 3.
 
-> Projekt jest w trakcie tworzenia. Postęp prac opisuje sekcja [Wersje](#wersje).
+> **Status:** projekt jest na etapie dokumentacji. Nie ma jeszcze wersji do uruchomienia. Poniżej opisano planowane funkcje.
 
-## Funkcje
+## Plan wydań
 
-- Wybór produktu i zmiana wyboru przed zakupem
-- Wpłata monetami: 10 gr, 20 gr, 50 gr, 1 zł, 2 zł, 5 zł
-- Zakup z wydaniem reszty z monet, które automat faktycznie ma
-- Anulowanie transakcji ze zwrotem wrzuconych monet
-- Komunikaty o odmowach: za mało pieniędzy, brak towaru, brak reszty, nieprawidłowa moneta
-- Asortyment i początkowe monety wczytywane z plików w katalogu `config/`
-- Maszyna stanów: Gotowy, Wybrano, Nieczynny (oraz niespodzianki w wersji końcowej)
+| Wersja | Zakres |
+| --- | --- |
+| `v0.1.0` | Wersja terminalowa: stały asortyment, wybór produktu, wpłata, zakup i anulowanie. Reszta i zwrot podawane jako kwoty. |
+| `v0.2.0` | Te same transakcje w oknie SFML 3, z widokiem asortymentu, salda i wyniku operacji. |
+| `v1.0.0` | Asortyment i poczatkowy stan monet wczytywane z plików. Automat wydaje reszte z dostępnych monet i przy anulowaniu zwraca wrzucone monety. |
 
-## Platforma
+## Jak działa automat
 
-- System: Windows 10/11 x64
-- Paczki z gotowym programem: [GitHub Releases](https://github.com/<uzytkownik>/<repozytorium>/releases)
+Uzytkownik wybiera produkt i wpłaca monety. Może kupić produkt albo anulować transakcje. W wersji końcowej, jeśli w automacie zabraknie towaru lub monet do wydania reszty, zakup nie dojdzie do skutku. Saldo i zapasy pozostana bez zmian.
 
-## Uruchomienie gotowego programu
+## Architektura i testy
 
-1. Pobierz `automat-vX.Y.Z-windows-x64.zip` z [Releases](https://github.com/<uzytkownik>/<repozytorium>/releases).
-2. Rozpakuj archiwum.
-3. Uruchom `automat.exe`. Katalogi `assets/` i `config/` muszą leżeć obok programu.
+Logika transakcji nie zalezy od interfejsu. Terminal i okno SFML korzystają z tych samych reguł, a sam widok nie modyfikuje salda ani zapasów. Ceny i saldo są przechowywane jako całkowita liczba groszy.
 
-## Obsługa
+Projekt przewiduje hermetyzacje stanu, kompozycje obiektów i jawna obsługę błędów. CMake posłuży do budowania projektu, Catch2 do testowania reguł transakcji, a GitHub Actions do automatycznego budowania i uruchamiania testów.
 
-1. Kliknij produkt, który chcesz kupić.
-2. Wrzuć monety przyciskami nominałów. Saldo widać na ekranie.
-3. Kliknij **Kup**. Produkt i reszta pojawią się w odbiorniku.
-4. Kliknij **Anuluj**, aby odzyskać wrzucone monety.
+## Pobieranie i uruchamianie
 
-## Budowanie ze źródeł
+Gotowe paczki ZIP dla Windows 10/11 x64 beda publikowane w sekcji [Releases](https://github.com/ZuzzzzP/symulator_automatu/releases). Po wydaniu pierwszej wersji wystarczy pobrać paczkę, rozpakowac ja w całości i uruchomić `automat.exe`. Instrukcja budowania ze źródeł i uruchamiania testów pojawi się wraz z konfiguracją CMake.
 
-Wymagania:
+## O projekcie
 
-- CMake 3.24 lub nowszy
-- Kompilator z obsługą C++20: Visual Studio 2022, GCC 11+ albo Clang 14+
-- Git
+Projekt zespołowy na zajęcia z zaawansowanego programowania obiektowego.
 
-Biblioteki SFML i Catch2 CMake pobiera automatycznie przy pierwszej konfiguracji.
-
-```
-git clone https://github.com/<uzytkownik>/<repozytorium>.git
-cd <repozytorium>
-cmake -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --config Release
-```
-
-Uruchamiaj program z katalogu głównego repozytorium, bo tam leżą `assets/` i `config/`:
-
-- Windows (Visual Studio): `build\Release\automat.exe`
-- Linux / macOS (nieoficjalnie): `./build/automat`
-
-## Testy
-
-Testy jednostkowe są napisane w Catch2. Wszystkie uruchamia jedno polecenie (po zbudowaniu projektu):
-
-```
-ctest --test-dir build -C Release --output-on-failure
-```
-
-Testy uruchamiają się też automatycznie w GitHub Actions przy każdym pushu do gałęzi `main`.
-
-## Konfiguracja asortymentu
-
-Plik `config/produkty.txt`, jedna linia na produkt, pola oddzielone średnikiem:
-
-```
-# id;nazwa;cena_gr;ilosc
-A1;Woda;300;5
-A2;Cola;450;3
-B1;Baton;380;0
-```
-
-Plik `config/monety.txt` opisuje monety w automacie na start:
-
-```
-# nominal_gr;ilosc
-10;10
-20;10
-50;5
-100;5
-200;2
-500;0
-```
-
-Ceny podajemy w groszach. Błędny plik kończy się czytelnym komunikatem z numerem linii.
-
-## Struktura projektu
-
-```
-src/logika/      logika automatu bez SFML: automat, stany, monety
-src/interfejs/   widok, przyciski, akcje użytkownika (SFML)
-src/aplikacja/   pętla programu łącząca interfejs z logiką
-tests/           testy jednostkowe Catch2
-config/          pliki z asortymentem i monetami
-assets/          fonty, grafiki, dźwięki
-docs/            dokumentacja
-```
-
-## Dokumentacja
-- [Architektura i diagram klas](docs/architektura.md)
-- [Mapa koncepcji obiektowych](docs/koncepcje.md)
-
-## Pomoc
-Pomoc w przekształceniu tekstu do formatu Markdown - claude.ai
+Ten plik README powstał z pomoca AI.

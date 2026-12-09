@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  linux_clang:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Zainstaluj narzedzia
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build
+
+      - name: Skonfiguruj projekt
+        run: cmake --preset linux_clang
+
+      - name: Zbuduj program i testy
+        run: cmake --build --preset linux_clang
+
+      - name: Uruchom testy
+        run: ctest --test-dir build/linux_clang --output-on-failure --no-tests=error
