@@ -6,7 +6,11 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+add_library(domena STATIC src/domena/automat.cpp)
+target_include_directories(domena PUBLIC src/domena)
+
 add_executable(automat src/aplikacja/main.cpp)
+target_link_libraries(automat PRIVATE domena)
 
 include(CTest)
 
@@ -20,8 +24,11 @@ if(BUILD_TESTING)
     )
     FetchContent_MakeAvailable(Catch2)
 
-    add_executable(automat_tests tests/infrastruktura_test.cpp)
-    target_link_libraries(automat_tests PRIVATE Catch2::Catch2WithMain)
+    add_executable(automat_tests
+        tests/infrastruktura_test.cpp
+        tests/asortyment_test.cpp
+    )
+    target_link_libraries(automat_tests PRIVATE domena Catch2::Catch2WithMain)
 
     include("${catch2_SOURCE_DIR}/extras/Catch.cmake")
     catch_discover_tests(automat_tests)

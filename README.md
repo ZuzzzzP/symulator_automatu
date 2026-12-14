@@ -26,6 +26,12 @@ Projekt przewiduje hermetyzacje stanu, kompozycje obiektów i jawna obsługę b�
 
 Gotowe paczki ZIP dla Windows 10/11 x64 beda publikowane w sekcji [Releases](https://github.com/ZuzzzzP/symulator_automatu/releases). Po wydaniu pierwszej wersji wystarczy pobrać paczkę, rozpakowac ja w całości i uruchomić `automat.exe`. Instrukcja budowania ze źródeł i uruchamiania testów pojawi się wraz z konfiguracją CMake.
 
+## Rejestr uzycia LLM
+
+`src/domena/`: ChatGPT sprawdzil deklaracje produktu, uzupelnil naglowek automatu i konstruktor oraz poprawil wybor produktu. Weryfikacja: kompilacja Clang i testy asortymentu oraz wyboru.
+
+`tests/asortyment_test.cpp`, `CMakeLists.txt`: ChatGPT wygenerowal testy asortymentu i wyboru oraz podpial je do CMake. Weryfikacja: budowanie Clang i uruchomienie CTest, 6 z 6 testow zaliczonych.
+
 ## O projekcie
 
 Projekt zespołowy na zajęcia z zaawansowanego programowania obiektowego.
