@@ -32,6 +32,8 @@ Gotowe paczki ZIP dla Windows 10/11 x64 beda publikowane w sekcji [Releases](htt
 
 `tests/asortyment_test.cpp`, `CMakeLists.txt`: ChatGPT wygenerowal testy asortymentu i wyboru oraz podpial je do CMake. Weryfikacja: budowanie Clang i uruchomienie CTest, 6 z 6 testow zaliczonych.
 
+`src/domena/`, `tests/wplaty_test.cpp`, `CMakeLists.txt`: ChatGPT doradzal przy implementacji wplat i salda oraz dodal testy tych regul do CMake. Weryfikacja: budowanie Clang, 10 z 10 testow CTest zaliczonych.
+
 ## O projekcie
 
 Projekt zespołowy na zajęcia z zaawansowanego programowania obiektowego.
