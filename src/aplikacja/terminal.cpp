@@ -42,13 +42,32 @@ void uruchom_terminal(Automat& automat, std::istream& wejscie, std::ostream& wyj
     std::string wiersz;
     while (true) {
         wyswietl_asortyment(automat, wyjscie);
-        wyjscie << "1. Wybierz produkt\n2. Kup\n0. Wyjdz\n> ";
+        wyjscie << "1. Wybierz produkt\n2. Kup\n3. Wplac monete\n"
+                << "4. Zakoncz transakcje\n0. Wyjdz\n> ";
         if (!std::getline(wejscie, wiersz))
-            return;
+            break;
 
         const auto opcja = odczytaj_liczbe(wiersz);
         if (opcja == 0)
-            return;
+            break;
+
+        if (opcja == 4) {
+            wyjscie << "Zwrot: " << automat.zakoncz_transakcje() << " gr\n\n";
+            continue;
+        }
+
+        if (opcja == 3) {
+            wyjscie << "Podaj nominal monety w groszach: ";
+            if (!std::getline(wejscie, wiersz))
+                break;
+
+            const auto nominal = odczytaj_liczbe(wiersz);
+            if (nominal && automat.wplac_monete(*nominal))
+                wyjscie << "Przyjeto monete: " << *nominal << " gr\n\n";
+            else
+                wyjscie << "Nieprawidlowy nominal.\n\n";
+            continue;
+        }
 
         if (opcja == 2) {
             switch (automat.kup()) {
@@ -75,7 +94,7 @@ void uruchom_terminal(Automat& automat, std::istream& wejscie, std::ostream& wyj
 
         wyjscie << "Podaj ID produktu: ";
         if (!std::getline(wejscie, wiersz))
-            return;
+            break;
 
         const auto id = odczytaj_liczbe(wiersz);
         if (!id)
@@ -85,4 +104,8 @@ void uruchom_terminal(Automat& automat, std::istream& wejscie, std::ostream& wyj
         else
             wyjscie << "Wybrano produkt o ID " << *id << ".\n\n";
     }
+
+    const int zwrot_gr = automat.zakoncz_transakcje();
+    if (zwrot_gr > 0)
+        wyjscie << "Zwrot: " << zwrot_gr << " gr\n";
 }
