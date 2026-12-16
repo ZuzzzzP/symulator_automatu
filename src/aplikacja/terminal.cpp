@@ -42,13 +42,31 @@ void uruchom_terminal(Automat& automat, std::istream& wejscie, std::ostream& wyj
     std::string wiersz;
     while (true) {
         wyswietl_asortyment(automat, wyjscie);
-        wyjscie << "1. Wybierz produkt\n0. Wyjdz\n> ";
+        wyjscie << "1. Wybierz produkt\n2. Kup\n0. Wyjdz\n> ";
         if (!std::getline(wejscie, wiersz))
             return;
 
         const auto opcja = odczytaj_liczbe(wiersz);
         if (opcja == 0)
             return;
+
+        if (opcja == 2) {
+            switch (automat.kup()) {
+                case Automat::StatusZakupu::sukces:
+                    wyjscie << "Zakup udany.\n\n";
+                    break;
+                case Automat::StatusZakupu::brak_wyboru:
+                    wyjscie << "Najpierw wybierz produkt.\n\n";
+                    break;
+                case Automat::StatusZakupu::brak_towaru:
+                    wyjscie << "Brak towaru.\n\n";
+                    break;
+                case Automat::StatusZakupu::brak_srodkow:
+                    wyjscie << "Za malo srodkow.\n\n";
+                    break;
+            }
+            continue;
+        }
 
         if (opcja != 1) {
             wyjscie << "Nieprawidlowa opcja.\n\n";
