@@ -1,7 +1,7 @@
 # Symulator automatu sprzedającego
 
 Desktopowy symulator automatu z napojami napisany w C++20 z interfejsem graficznym w SFML 3.
-Użytkownik wybiera produkt, wrzuca monety, kupuje albo anuluje transakcję, a automat wydaje produkt i resztę.
+Uzytkownik wplaca monety i kupuje kolejne produkty do wysokosci salda. Automat zwraca niewydane saldo po zakonczeniu transakcji.
 Automat obsługuje stany awaryjne: brak towaru i brak monet do wydania reszty. Asortyment wczytuje z pliku.
 
 > Projekt jest w trakcie tworzenia. Postęp prac opisuje sekcja [Wersje](#wersje).
@@ -10,8 +10,8 @@ Automat obsługuje stany awaryjne: brak towaru i brak monet do wydania reszty. A
 
 - Wybór produktu i zmiana wyboru przed zakupem
 - Wpłata monetami: 10 gr, 20 gr, 50 gr, 1 zł, 2 zł, 5 zł
-- Zakup z wydaniem reszty z monet, które automat faktycznie ma
-- Anulowanie transakcji ze zwrotem wrzuconych monet
+- Kolejne zakupy z jednego salda
+- Zwrot niewydanego salda przy zakonczeniu z dostepnych monet. Bez zakupow automat zwraca wplacone monety.
 - Komunikaty o odmowach: za mało pieniędzy, brak towaru, brak reszty, nieprawidłowa moneta
 - Asortyment i początkowe monety wczytywane z plików w katalogu `config/`
 - Maszyna stanów: Gotowy, Wybrano, Nieczynny (oraz niespodzianki w wersji końcowej)
@@ -31,8 +31,8 @@ Automat obsługuje stany awaryjne: brak towaru i brak monet do wydania reszty. A
 
 1. Kliknij produkt, który chcesz kupić.
 2. Wrzuć monety przyciskami nominałów. Saldo widać na ekranie.
-3. Kliknij **Kup**. Produkt i reszta pojawią się w odbiorniku.
-4. Kliknij **Anuluj**, aby odzyskać wrzucone monety.
+3. Kliknij **Kup**. Odbierz produkt. Pozostale saldo mozesz wydac na kolejne zakupy.
+4. Kliknij **Zakoncz**, aby odebrac niewydane saldo.
 
 ## Budowanie ze źródeł
 
