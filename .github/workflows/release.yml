@@ -1,0 +1,24 @@
+name: Windows release build
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  windows_msvc:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Skonfiguruj projekt
+        run: cmake -S . -B build/windows -G "Visual Studio 17 2022" -A x64
+
+      - name: Zbuduj program i testy
+        run: cmake --build build/windows --config Release
+
+      - name: Uruchom testy
+        run: ctest --test-dir build/windows -C Release --output-on-failure --no-tests=error
