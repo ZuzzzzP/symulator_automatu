@@ -28,7 +28,25 @@ Projekt przewiduje hermetyzacje stanu, kompozycje obiektów i jawna obsługę b�
 
 ## Pobieranie i uruchamianie
 
-Gotowe paczki ZIP dla Windows 10/11 x64 beda publikowane w sekcji [Releases](https://github.com/ZuzzzzP/symulator_automatu/releases). Po wydaniu pierwszej wersji wystarczy pobrać paczkę, rozpakowac ja w całości i uruchomić `automat.exe`. Instrukcja budowania ze źródeł i uruchamiania testów pojawi się wraz z konfiguracją CMake.
+Z sekcji [Releases](https://github.com/ZuzzzzP/symulator_automatu/releases) pobierz paczke `automat-v0.1.0-windows-x64.zip` dla Windows 10/11 x64. Rozpakuj ja w calosci i uruchom `automat.exe`. Paczka `Source code (zip)` nie zawiera gotowego programu.
+
+## Budowanie i testy
+
+Na Windowsie potrzebujesz CMake 3.24 lub nowszego, Git i Visual Studio 2022 z narzedziami C++. W katalogu projektu uruchom:
+
+```powershell
+cmake -S . -B build/windows -G "Visual Studio 17 2022" -A x64 -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
+cmake --build build/windows --config Release
+ctest --test-dir build/windows -C Release --output-on-failure --no-tests=error
+```
+
+Na Linuksie potrzebujesz CMake 3.24 lub nowszego, Git, Clang i Ninja:
+
+```bash
+cmake --preset linux_clang
+cmake --build --preset linux_clang
+ctest --test-dir build/linux_clang --output-on-failure --no-tests=error
+```
 
 ## Rejestr uzycia LLM
 
@@ -41,6 +59,8 @@ Gotowe paczki ZIP dla Windows 10/11 x64 beda publikowane w sekcji [Releases](htt
 `src/domena/`, `tests/transakcja_test.cpp`, `CMakeLists.txt` i dokumentacja: ChatGPT zmienil zakup na korzystanie ze wspolnego salda, dodal zwrot przy zakonczeniu oraz testy i opis zasad. Weryfikacja: budowanie Clang, 16 z 16 testow CTest zaliczonych.
 
 `src/aplikacja/terminal.cpp` i `src/aplikacja/main.cpp`: ChatGPT dodal menu wyboru produktu, obsluge blednych danych i saldo startowe 20 zl. Weryfikacja: proby w terminalu, budowanie Clang i 16 z 16 testow CTest.
+
+`.github/workflows/release.yml` i `README.md`: ChatGPT dodal tworzenie i sprawdzanie ZIP na Windows, publikacje po tagu oraz instrukcje budowania. Weryfikacja lokalna: kontrola YAML, skladni polecen Bash i 16 z 16 testow CTest na Linuksie. Workflow Windows wymaga uruchomienia na GitHub Actions.
 
 ## O projekcie
 

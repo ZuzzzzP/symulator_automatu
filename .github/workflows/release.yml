@@ -3,6 +3,8 @@ name: Windows release build
 on:
   pull_request:
     branches: [main]
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
 
 permissions:
   contents: read
@@ -15,10 +17,65 @@ jobs:
       - uses: actions/checkout@v5
 
       - name: Skonfiguruj projekt
-        run: cmake -S . -B build/windows -G "Visual Studio 17 2022" -A x64
+        run: cmake -S . -B build/windows -G "Visual Studio 17 2022" -A x64 -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
 
       - name: Zbuduj program i testy
         run: cmake --build build/windows --config Release
 
       - name: Uruchom testy
         run: ctest --test-dir build/windows -C Release --output-on-failure --no-tests=error
+
+      - name: Spakuj program
+        id: paczka
+        shell: pwsh
+        run: |
+          $wersja = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { 'pr' }
+          $nazwa = "automat-$wersja-windows-x64"
+          New-Item -ItemType Directory -Path dist -Force | Out-Null
+          Compress-Archive -LiteralPath 'build/windows/Release/automat.exe' -DestinationPath "dist/$nazwa.zip"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "nazwa=$nazwa"
+
+      - name: Sprawdz program wypakowany z ZIP
+        shell: pwsh
+        env:
+          NAZWA_PACZKI: ${{ steps.paczka.outputs.nazwa }}
+        run: |
+          $katalog = 'build/windows/sprawdzenie_paczki'
+          Expand-Archive -LiteralPath "dist/${env:NAZWA_PACZKI}.zip" -DestinationPath $katalog
+          $wynik = '0' | & "$katalog/automat.exe"
+          if ($LASTEXITCODE -ne 0 -or -not ($wynik -contains 'Asortyment:')) {
+            throw 'Program wypakowany z ZIP nie uruchomil sie poprawnie.'
+          }
+
+      - name: Przeslij paczke do GitHub Actions
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.paczka.outputs.nazwa }}
+          path: dist/${{ steps.paczka.outputs.nazwa }}.zip
+          if-no-files-found: error
+
+  publikuj:
+    if: github.ref_type == 'tag'
+    needs: windows_msvc
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Sprawdz czy tag wskazuje commit z main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/main
+
+      - name: Pobierz paczke z zadania Windows
+        uses: actions/download-artifact@v4
+        with:
+          name: automat-${{ github.ref_name }}-windows-x64
+          path: dist
+
+      - name: Opublikuj wydanie
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: gh release create "$RELEASE_TAG" "dist/automat-${RELEASE_TAG}-windows-x64.zip" --verify-tag --generate-notes
