@@ -1,13 +1,70 @@
 #include "terminal.hpp"
 
+#include <istream>
+#include <optional>
 #include <ostream>
+#include <sstream>
+#include <string>
 
-void uruchom_terminal(Automat& automat, std::istream&, std::ostream& wyjscie)
+namespace {
+
+std::optional<int> odczytaj_liczbe(const std::string& wiersz)
+{
+    std::istringstream dane(wiersz);
+    int liczba;
+    if (!(dane >> liczba))
+        return std::nullopt;
+
+    dane >> std::ws;
+    if (!dane.eof())
+        return std::nullopt;
+
+    return liczba;
+}
+
+void wyswietl_asortyment(const Automat& automat, std::ostream& wyjscie)
 {
     wyjscie << "Asortyment:\n";
     for (const auto& produkt : automat.asortyment()) {
         wyjscie << produkt.id << ". " << produkt.nazwa
                 << " | Cena: " << produkt.cena_gr << " gr"
                 << " | Zapas: " << produkt.zapas << " szt.\n";
+    }
+    wyjscie << "Saldo: " << automat.saldo() << " gr\n";
+    if (const auto id = automat.wybrane_id())
+        wyjscie << "Wybrany produkt: ID " << *id << '\n';
+}
+
+}
+
+void uruchom_terminal(Automat& automat, std::istream& wejscie, std::ostream& wyjscie)
+{
+    std::string wiersz;
+    while (true) {
+        wyswietl_asortyment(automat, wyjscie);
+        wyjscie << "1. Wybierz produkt\n0. Wyjdz\n> ";
+        if (!std::getline(wejscie, wiersz))
+            return;
+
+        const auto opcja = odczytaj_liczbe(wiersz);
+        if (opcja == 0)
+            return;
+
+        if (opcja != 1) {
+            wyjscie << "Nieprawidlowa opcja.\n\n";
+            continue;
+        }
+
+        wyjscie << "Podaj ID produktu: ";
+        if (!std::getline(wejscie, wiersz))
+            return;
+
+        const auto id = odczytaj_liczbe(wiersz);
+        if (!id)
+            wyjscie << "Nieprawidlowe ID.\n\n";
+        else if (!automat.wybierz_produkt(*id))
+            wyjscie << "Nie ma produktu o tym ID.\n\n";
+        else
+            wyjscie << "Wybrano produkt o ID " << *id << ".\n\n";
     }
 }

@@ -36,6 +36,8 @@ Gotowe paczki ZIP dla Windows 10/11 x64 beda publikowane w sekcji [Releases](htt
 
 `src/domena/`, `tests/transakcja_test.cpp`, `CMakeLists.txt` i dokumentacja: ChatGPT zmienil zakup na korzystanie ze wspolnego salda, dodal zwrot przy zakonczeniu oraz testy i opis zasad. Weryfikacja: budowanie Clang, 16 z 16 testow CTest zaliczonych.
 
+`src/aplikacja/terminal.cpp` i `src/aplikacja/main.cpp`: ChatGPT dodal menu wyboru produktu, obsluge blednych danych i saldo startowe 20 zl. Weryfikacja: proby w terminalu, budowanie Clang i 16 z 16 testow CTest.
+
 ## O projekcie
 
 Projekt zespołowy na zajęcia z zaawansowanego programowania obiektowego.
