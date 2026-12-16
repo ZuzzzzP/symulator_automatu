@@ -1,6 +1,9 @@
+#include "terminal.hpp"
+
 #include <iostream>
 
 int main()
 {
-    std::cout << "Symulator automatu sprzedajacego\n";
+    Automat automat;
+    uruchom_terminal(automat, std::cin, std::cout);
 }

@@ -9,7 +9,10 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_library(domena STATIC src/domena/automat.cpp)
 target_include_directories(domena PUBLIC src/domena)
 
-add_executable(automat src/aplikacja/main.cpp)
+add_executable(automat
+    src/aplikacja/main.cpp
+    src/aplikacja/terminal.cpp
+)
 target_link_libraries(automat PRIVATE domena)
 
 include(CTest)
