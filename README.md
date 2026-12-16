@@ -2,7 +2,7 @@
 
 Symulator automatu z napojami w C++20. Wplacasz monety, kupujesz kolejne napoje i odbierasz niewydane saldo przy zakonczeniu. Pierwsza wersja bedzie dzialac w terminalu, a kolejna dostanie interfejs graficzny w SFML 3.
 
-> **Status:** logika transakcji dziala i ma testy. Interfejs terminalowy i wydanie sa jeszcze w planie.
+> **Status:** interfejs terminalowy obsluguje wybor, wplate, zakup i zwrot salda. Publikacja wydania jest jeszcze w planie.
 
 ## Plan wydań
 
@@ -15,6 +15,10 @@ Symulator automatu z napojami w C++20. Wplacasz monety, kupujesz kolejne napoje 
 ## Jak działa automat
 
 Udany zakup pomniejsza saldo o cene, zmniejsza zapas i czysci wybor produktu. Mozna wybrac kolejny produkt i wykorzystac pozostale saldo. Odmowa zakupu nie zmienia stanu. Przy zakonczeniu automat zwraca niewydane saldo bez cofania zakupow. W wersji koncowej brak monet potrzebnych do zwrotu bedzie blokowal zakonczenie bez zmiany salda ani zapasow.
+
+## Obsluga w terminalu
+
+`1` wybiera produkt po ID, `2` kupuje wybrany produkt, `3` wplaca monete o podanym nominale w groszach. `4` konczy transakcje i zwraca saldo, ale zostawia program otwarty. `0` zwraca niewydane saldo i zamyka program. Przy uruchomieniu terminal ma saldo startowe 20 zl.
 
 ## Architektura i testy
 
@@ -35,6 +39,8 @@ Gotowe paczki ZIP dla Windows 10/11 x64 beda publikowane w sekcji [Releases](htt
 `src/domena/`, `tests/wplaty_test.cpp`, `CMakeLists.txt`: ChatGPT doradzal przy implementacji wplat i salda oraz dodal testy tych regul do CMake. Weryfikacja: budowanie Clang, 10 z 10 testow CTest zaliczonych.
 
 `src/domena/`, `tests/transakcja_test.cpp`, `CMakeLists.txt` i dokumentacja: ChatGPT zmienil zakup na korzystanie ze wspolnego salda, dodal zwrot przy zakonczeniu oraz testy i opis zasad. Weryfikacja: budowanie Clang, 16 z 16 testow CTest zaliczonych.
+
+`src/aplikacja/terminal.cpp` i `src/aplikacja/main.cpp`: ChatGPT dodal menu wyboru produktu, obsluge blednych danych i saldo startowe 20 zl. Weryfikacja: proby w terminalu, budowanie Clang i 16 z 16 testow CTest.
 
 ## O projekcie
 
