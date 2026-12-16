@@ -28,6 +28,7 @@ if(BUILD_TESTING)
         tests/infrastruktura_test.cpp
         tests/asortyment_test.cpp
         tests/wplaty_test.cpp
+        tests/transakcja_test.cpp
     )
     target_link_libraries(automat_tests PRIVATE domena Catch2::Catch2WithMain)
 

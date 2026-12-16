@@ -12,6 +12,16 @@ public:
     int saldo() const;
     bool wplac_monete(int nominal_gr);   
 
+    enum class StatusZakupu {
+        sukces,
+        brak_wyboru,
+        brak_towaru,
+        brak_srodkow
+    };
+
+    StatusZakupu kup();
+    int zakoncz_transakcje();
+
 private:
     std::array<Produkt, 3> produkty_;
     std::optional<int> id_;
